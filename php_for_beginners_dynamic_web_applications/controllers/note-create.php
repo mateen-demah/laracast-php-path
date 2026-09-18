@@ -7,9 +7,7 @@ $heading = 'Create Note';
 $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $body = trim($_POST['body'] ?? '');
-
-    if (strlen($body) === 0 || strlen($body) > 1000) {
+    if (!Validator::string($_POST['body'] ?? '', 1, 1000)) {
         $errors['body'] = 'A body of no more than 1,000 characters is required.';
     }
 
