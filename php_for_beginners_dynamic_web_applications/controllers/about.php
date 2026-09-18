@@ -1,4 +1,4 @@
 <?php
 
-$heading = 'Contact Us';
+$heading = 'About Us';
 require('views/about.view.php');
