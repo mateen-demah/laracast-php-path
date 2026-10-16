@@ -1,5 +1,9 @@
 <?php
 
+namespace Core;
+
+use PDO;
+
 class Database
 {
     public $connection;
@@ -7,12 +11,7 @@ class Database
 
     public function __construct($config, $username = 'root', $password = '')
     {
-        $dsn = 'mysql:' . http_build_query([
-            'host' => $config['host'],
-            'port' => $config['port'],
-            'dbname' => $config['dbname'],
-            'charset' => $config['charset']
-        ], arg_separator: ';');
+        $dsn = 'mysql:' . http_build_query($config, arg_separator: ';');
 
         $this->connection = new PDO($dsn, $username, $password, [
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
@@ -24,6 +23,10 @@ class Database
         $this->statement = $this->connection->prepare($query);
         $this->statement->execute($params);
         return $this;
+    }
+
+    public function get(){
+        return $this->statement->fetchAll();
     }
 
     public function find(){
@@ -38,9 +41,5 @@ class Database
         }
 
         return $result;
-    }
-
-    public function get(){
-        return $this->statement->fetchAll();
     }
 }

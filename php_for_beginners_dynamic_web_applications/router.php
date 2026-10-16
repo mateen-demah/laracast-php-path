@@ -3,28 +3,16 @@
 $uri = parse_url($_SERVER['REQUEST_URI'])['path'];
 
 $routes = [
-    '/' => 'controllers/index.php',
-    '/about' => 'controllers/about.php',
-    '/notes' => 'controllers/notes.php',
-    '/note' => 'controllers/note.php',
-    '/notes/create' => 'controllers/note-create.php',
-    '/contact' => 'controllers/contact.php'
+    '/' => 'Http/controllers/index.php',
+    '/about' => 'Http/controllers/about.php',
+    '/notes' => 'Http/controllers/notes/index.php',
+    '/note' => 'Http/controllers/notes/show.php',
+    '/notes/create' => 'Http/controllers/notes/create.php',
+    '/contact' => 'Http/controllers/contact.php'
 ];
 
-routeToController($uri, $routes);
-
-function routeToController($uri, $routes)
-{
-    if (array_key_exists($uri, $routes)) {
-        require $routes[$uri];
-    } else {
-        abort();
-    }
-}
-
-function abort($code = 404)
-{
-    http_response_code($code);
-    require "views/{$code}.view.php";
-    die();
+if(array_key_exists($uri, $routes)){
+    require base_path($routes[$uri]);
+} else {
+    abort();
 }

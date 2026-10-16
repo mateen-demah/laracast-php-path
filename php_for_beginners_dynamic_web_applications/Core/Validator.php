@@ -1,5 +1,7 @@
 <?php
 
+namespace Core;
+
 class Validator
 {
     # static so we dont need to instantiate Validator - same as static methods in dart
