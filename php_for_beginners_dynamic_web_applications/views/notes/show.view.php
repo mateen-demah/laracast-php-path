@@ -9,6 +9,16 @@
         </p>
 
         <p><?= htmlspecialchars($note['body']) ?></p>
+
+        <footer class="mt-6 flex items-center gap-x-4">
+            <a href="/note/edit?id=<?= $note['id'] ?>" class="rounded-md bg-gray-600 px-3 py-2 text-sm font-semibold text-white hover:bg-gray-500">Edit</a>
+
+            <form method="POST" action="/note">
+                <input type="hidden" name="_method" value="DELETE">
+                <input type="hidden" name="id" value="<?= $note['id'] ?>">
+                <button class="rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-500">Delete</button>
+            </form>
+        </footer>
     </div>
 </main>
 
