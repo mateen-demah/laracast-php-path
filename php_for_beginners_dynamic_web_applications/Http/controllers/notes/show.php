@@ -1,20 +1,19 @@
 <?php
 
+use Core\App;
 use Core\Database;
 
-$config = require base_path('config.php');
-$db = new Database($config['database'], 'root', 'password');
-
+$db = App::resolve(Database::class);
 $currentUserId = 1;
-$note_id = $_GET['id'] ?? null;
+$note_id = $_GET['id'];
 
 $note = $db->query('select * from notes where id = :id', [
     'id' => $note_id
 ])->findOrFail();
 
-authorize((int) $note['user_id'] === $currentUserId);
+authorize($note['user_id'] == $currentUserId);
 
 view('notes/show.view.php', [
     'heading' => 'Note',
-    'note' => $note,
+    'note' => $note
 ]);
