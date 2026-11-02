@@ -2,6 +2,8 @@
 
 namespace Core;
 
+use Core\Middleware\Middleware;
+
 class Router
 {
     protected $routes = [];
@@ -10,7 +12,8 @@ class Router
         $this->routes[] = [
             'uri' => $uri,
             'controller' => $controller,
-            'method' => $method
+            'method' => $method,
+            'middleware' => null
         ];
 
         return $this;
@@ -36,6 +39,13 @@ class Router
         return $this->add('PUT', $uri, $controller);
     }
 
+    public function only($key){
+        # array_key_last grabs the last route pushed so ->only() attaches middleware to it
+        $this->routes[array_key_last($this->routes)]['middleware'] = $key;
+
+        return $this;
+    }
+
     public function routes(){
         return $this->routes;
     }
@@ -43,6 +53,8 @@ class Router
     public function route($uri, $method){
         foreach ($this->routes as $route) {
             if ($route['uri'] === $uri && $route['method'] === strtoupper($method)) {
+                Middleware::resolve($route['middleware']);
+
                 return require base_path('Http/controllers/' . $route['controller']);
             }
         }
