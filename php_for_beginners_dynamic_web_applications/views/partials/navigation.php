@@ -58,8 +58,13 @@ $buttonClass = function ($uri) {
                             </el-menu>
                         </el-dropdown>
 
+                        <form method="POST" action="/session" class="ml-3">
+                            <input type="hidden" name="_method" value="DELETE">
+                            <button class="text-gray-300 hover:text-white text-sm font-medium">Log Out</button>
+                        </form>
                     <?php else : ?>
                         <a href="/register" class="<?= $buttonClass("/register") ?>">Register</a>
+                        <a href="/login" class="<?= $buttonClass("/login") ?>">Log In</a>
                     <?php endif; ?>
                 </div>
             </div>
