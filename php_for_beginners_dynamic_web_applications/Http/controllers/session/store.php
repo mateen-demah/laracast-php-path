@@ -1,35 +1,23 @@
 <?php
 
 use Core\Authenticator;
-use Core\Validator;
+use Http\Forms\LoginForm;
 
-$email = $_POST['email'] ?? '';
-$password = $_POST['password'] ?? '';
+$form = LoginForm::validate($attributes = [
+    'email' => $_POST['email'] ?? '',
+    'password' => $_POST['password'] ?? '',
+]);
 
-$errors = [];
-
-if(!Validator::email($email)){
-    $errors['email'] = 'Please provide a valid email address.';
-}
-
-if(!Validator::string($password)){
-    $errors['password'] = 'Please provide a valid password.';
-}
-
-if(!empty($errors)){
-    return view('session/create.view.php', [
-        'errors' => $errors
-    ]);
-}
-
-$signedIn = (new Authenticator)->attempt($email, $password);
+$signedIn = (new Authenticator)->attempt(
+    $attributes['email'],
+    $attributes['password']
+);
 
 if(!$signedIn){
-    return view('session/create.view.php', [
-        'errors' => [
-            'email' => 'No matching account found for that email address and password.'
-        ]
-    ]);
+    $form->error(
+        'email',
+        'No matching account found for that email address and password.'
+    )->throw();
 }
 
 redirect('/');

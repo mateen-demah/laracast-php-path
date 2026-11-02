@@ -8,7 +8,7 @@
         <form action="/session" method="POST" class="space-y-4">
             <div>
                 <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
-                <input id="email" name="email" type="email" required value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" class="mt-1 block w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm">
+                <input id="email" name="email" type="email" required value="<?= htmlspecialchars(old('email')) ?>" class="mt-1 block w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm">
             </div>
 
             <div>
