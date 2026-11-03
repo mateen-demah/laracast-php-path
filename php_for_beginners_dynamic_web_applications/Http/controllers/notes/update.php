@@ -5,7 +5,7 @@ use Core\App;
 use Core\Validator;
 
 $db = App::resolve(Database::class);
-$currentUserId = 1;
+$currentUserId = $_SESSION['user']['id'];
 $note_id = $_POST['id'];
 
 $note = $db->query('select * from notes where id = :id', [
