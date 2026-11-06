@@ -1,0 +1,22 @@
+{
+    "name": "mateen/php-for-beginners",
+    "description": "Notes app from PHP for Beginners",
+    "type": "project",
+    "require": {
+        "illuminate/collections": "^12.0"
+    },
+    "require-dev": {
+        "pestphp/pest": "^3.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Core\\": "Core/",
+            "Http\\": "Http/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    }
+}
