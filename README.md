@@ -13,4 +13,5 @@ Working through Laracasts PHP for Beginners (coming from Flutter/Dart).
 cd php_for_beginners_dynamic_web_applications
 composer install
 php -S localhost:8000 -t public
+vendor/bin/pest
 ```
