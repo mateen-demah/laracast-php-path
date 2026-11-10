@@ -3,5 +3,15 @@
 .vscode/
 vendor/
 composer.lock
+node_modules/
+package-lock.json
 .env
+.env.backup
+.env.production
+*.sqlite
+*.sqlite-journal
+storage/*.key
+public/build/
+public/hot
+public/storage
 .phpunit.result.cache
