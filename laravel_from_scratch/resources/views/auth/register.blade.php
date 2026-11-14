@@ -34,5 +34,8 @@
             </button>
         </form>
 
+        <p class="mt-4 text-sm text-gray-600">
+            Already registered? <a href="/login" class="text-indigo-600 underline">Log in</a>
+        </p>
     </div>
 </x-layout.layout>
