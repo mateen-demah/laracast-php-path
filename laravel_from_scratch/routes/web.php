@@ -3,12 +3,14 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RegisteredUserController;
 use App\Http\Controllers\SessionsController;
+use App\Http\Controllers\IdeaController;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::redirect('/', '/ideas');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/ideas', [IdeaController::class, 'index'])->name('idea.index');
+    Route::post('/ideas', [IdeaController::class, 'store'])->name('idea.store');
+
     Route::post('/logout', [SessionsController::class, 'destroy'])->name('logout');
 });
 

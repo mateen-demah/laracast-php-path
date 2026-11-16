@@ -10,7 +10,7 @@ test('guest can register an account', function () {
         'password' => 'password123',
     ]);
 
-    $res->assertRedirect('/');
+    $res->assertRedirect('/ideas');
     $this->assertAuthenticated();
     $this->assertDatabaseHas('users', [
         'email' => 'mateen@example.com',
@@ -36,7 +36,7 @@ test('user can log in and log out', function () {
     $this->post('/login', [
         'email' => $user->email,
         'password' => 'password123',
-    ])->assertRedirect('/');
+    ])->assertRedirect('/ideas');
 
     $this->assertAuthenticatedAs($user);
 

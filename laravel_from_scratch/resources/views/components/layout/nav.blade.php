@@ -1,9 +1,12 @@
 <nav class="bg-gray-800 text-white">
     <div class="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
-        <a href="/" class="font-bold text-xl">Idea</a>
+        <a href="{{ route('idea.index') }}" class="font-bold text-xl">Idea</a>
 
         <div class="flex items-center gap-5 text-sm">
             @auth
+                <a href="{{ route('idea.index') }}" class="{{ request()->routeIs('idea.*') ? 'text-white font-semibold underline underline-offset-4' : 'text-gray-300 hover:text-white' }}">
+                    Ideas
+                </a>
                 <span class="text-gray-300">{{ auth()->user()->name }}</span>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

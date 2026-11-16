@@ -25,7 +25,7 @@ class SessionsController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended('/')->with('success', 'Welcome back!');
+        return redirect()->intended('/ideas')->with('success', 'Welcome back!');
     }
 
     public function destroy(Request $request){
