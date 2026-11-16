@@ -13,7 +13,7 @@ class IdeaController extends Controller
         $user = auth()->user();
         $status = $request->query('status');
 
-        $query = $user->ideas();
+        $query = $user->ideas()->with('steps');
 
         if (in_array($status, IdeaStatus::values(), true)) {
             $query->where('status', $status);
@@ -30,13 +30,32 @@ class IdeaController extends Controller
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'status' => ['required', Rule::in(IdeaStatus::values())],
+            'links' => 'nullable|array',
+            'links.*' => 'nullable|url|max:255',
+            'steps' => 'nullable|array',
+            'steps.*' => 'nullable|string|max:255',
         ]);
 
-        auth()->user()->ideas()->create([
+        $links = [];
+        foreach($attributes['links'] ?? [] as $link){
+            if(trim((string) $link) !== ''){
+                $links[] = trim($link);
+            }
+        }
+
+        $idea = auth()->user()->ideas()->create([
             'title' => $attributes['title'],
             'description' => $attributes['description'] ?? null,
             'status' => $attributes['status'],
+            'links' => $links,
         ]);
+
+        foreach($attributes['steps'] ?? [] as $step){
+            $text = trim((string) $step);
+            if($text !== ''){
+                $idea->steps()->create(['description' => $text]);
+            }
+        }
 
         return redirect('/ideas')->with('success', 'Saved!');
     }
