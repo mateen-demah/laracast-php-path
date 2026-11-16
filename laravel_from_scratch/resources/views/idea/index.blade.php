@@ -115,7 +115,7 @@
 
         <div class="mt-6 grid md:grid-cols-2 gap-4">
             @forelse ($ideas as $idea)
-                <div class="rounded border bg-white p-5 flex flex-col justify-between">
+                <a href="{{ route('idea.show', $idea) }}" class="rounded border bg-white p-5 hover:border-gray-400 flex flex-col justify-between">
                     <div>
                         <h3 class="text-gray-900 text-lg font-semibold">{{ $idea->title }}</h3>
 
@@ -137,7 +137,7 @@
                             <span>{{ $idea->steps->where('completed', true)->count() }}/{{ $idea->steps->count() }} steps</span>
                         @endif
                     </div>
-                </div>
+                </a>
             @empty
                 <div class="md:col-span-2 rounded border border-dashed border-gray-300 bg-white p-8 text-center text-sm text-gray-500">
                     No ideas yet.

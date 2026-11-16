@@ -59,4 +59,14 @@ class IdeaController extends Controller
 
         return redirect('/ideas')->with('success', 'Saved!');
     }
+
+    public function show(Idea $idea){
+        abort_if($idea->user_id !== auth()->id(), 403);
+
+        $idea->load('steps');
+
+        return view('idea.show', [
+            'idea' => $idea,
+        ]);
+    }
 }
