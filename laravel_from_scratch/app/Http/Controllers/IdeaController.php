@@ -70,6 +70,34 @@ class IdeaController extends Controller
         ]);
     }
 
+    public function update(Request $request, Idea $idea){
+        abort_if($idea->user_id !== auth()->id(), 403);
+
+        $attributes = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'status' => ['required', Rule::in(IdeaStatus::values())],
+            'links' => 'nullable|array',
+            'links.*' => 'nullable|url|max:255',
+        ]);
+
+        $links = [];
+        foreach($attributes['links'] ?? [] as $link){
+            if(trim((string) $link) !== ''){
+                $links[] = trim($link);
+            }
+        }
+
+        $idea->update([
+            'title' => $attributes['title'],
+            'description' => $attributes['description'] ?? null,
+            'status' => $attributes['status'],
+            'links' => $links,
+        ]);
+
+        return redirect("/ideas/{$idea->id}")->with('success', 'Changes saved.');
+    }
+
     public function destroy(Idea $idea) {
         abort_if($idea->user_id !== auth()->id(), 403);
 

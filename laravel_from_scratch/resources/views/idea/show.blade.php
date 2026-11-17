@@ -1,13 +1,87 @@
 <x-layout.layout :title="$idea->title">
-    <div class="space-y-6">
+    <div x-data="{ editing: {{ $errors->any() ? 'true' : 'false' }} }" class="space-y-6">
         <div class="flex items-center justify-between">
             <a href="{{ route('idea.index') }}" class="text-sm text-indigo-600 hover:underline">&larr; Back to Ideas</a>
 
-            {{-- TODO: add confirmation before deleting --}}
-            <form method="POST" action="{{ route('idea.destroy', $idea) }}">
+            <div class="flex items-center gap-2">
+                <button type="button" @click="editing = !editing" class="rounded border border-gray-300 bg-white px-3.5 py-1.5 text-sm text-gray-700 hover:bg-gray-50">
+                    <span x-text="editing ? 'Cancel Edit' : 'Edit'"></span>
+                </button>
+
+                {{-- TODO: add confirmation before deleting --}}
+                <form method="POST" action="{{ route('idea.destroy', $idea) }}">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="rounded bg-red-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-red-500">Delete</button>
+                </form>
+            </div>
+        </div>
+
+        <div x-show="editing" class="rounded border bg-white p-5">
+            <h2 class="text-lg font-bold mb-4">Edit Idea</h2>
+
+            <form
+                x-data="{
+                    newLink: '',
+                    links: {{ json_encode($idea->links ?? []) }}
+                }"
+                method="POST"
+                action="{{ route('idea.update', $idea) }}"
+                class="space-y-4"
+            >
                 @csrf
-                @method('DELETE')
-                <button type="submit" class="rounded bg-red-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-red-500">Delete</button>
+                @method('PATCH')
+
+                <div>
+                    <label for="edit-title" class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+                    <input type="text" id="edit-title" name="title" value="{{ old('title', $idea->title) }}" required class="block w-full rounded border border-gray-300 px-3 py-2 text-sm">
+                    @error('title')
+                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="edit-status" class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                    <select id="edit-status" name="status" class="block w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm">
+                        @foreach (\App\IdeaStatus::cases() as $status)
+                            <option value="{{ $status->value }}" @selected(old('status', $idea->status->value) === $status->value)>
+                                {{ $status->label() }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <label for="edit-description" class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                    <textarea id="edit-description" name="description" rows="4" class="block w-full rounded border border-gray-300 px-3 py-2 text-sm">{{ old('description', $idea->description) }}</textarea>
+                    @error('description')
+                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">Links</label>
+
+                    <template x-for="(link, i) in links" :key="i">
+                        <div class="flex gap-2">
+                            <input name="links[]" x-model="links[i]" class="block w-full rounded border border-gray-300 px-3 py-1.5 text-sm" readonly>
+                            <button type="button" @click="links.splice(i, 1)" class="rounded border border-gray-300 px-2.5 text-gray-600">x</button>
+                        </div>
+                    </template>
+
+                    <div class="flex gap-2">
+                        <input type="url" x-model="newLink" placeholder="https://example.com" class="flex-1 rounded border border-gray-300 px-3 py-1.5 text-sm">
+                        <button type="button" @click="if(newLink.trim()){ links.push(newLink.trim()); newLink = ''; }" class="rounded border border-gray-300 px-3 text-sm text-gray-700">Add</button>
+                    </div>
+                    @error('links.*')
+                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" @click="editing = false" class="rounded border border-gray-300 px-4 py-2 text-sm text-gray-700">Cancel</button>
+                    <button type="submit" class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500">Save Changes</button>
+                </div>
             </form>
         </div>
 
