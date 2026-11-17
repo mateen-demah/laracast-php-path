@@ -69,4 +69,12 @@ class IdeaController extends Controller
             'idea' => $idea,
         ]);
     }
+
+    public function destroy(Idea $idea) {
+        abort_if($idea->user_id !== auth()->id(), 403);
+
+        $idea->delete();
+
+        return redirect('/ideas')->with('success', 'Idea removed.');
+    }
 }

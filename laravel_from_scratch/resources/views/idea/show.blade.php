@@ -1,6 +1,15 @@
 <x-layout.layout :title="$idea->title">
     <div class="space-y-6">
-        <a href="{{ route('idea.index') }}" class="text-sm text-indigo-600 hover:underline">&larr; Back to Ideas</a>
+        <div class="flex items-center justify-between">
+            <a href="{{ route('idea.index') }}" class="text-sm text-indigo-600 hover:underline">&larr; Back to Ideas</a>
+
+            {{-- TODO: add confirmation before deleting --}}
+            <form method="POST" action="{{ route('idea.destroy', $idea) }}">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="rounded bg-red-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-red-500">Delete</button>
+            </form>
+        </div>
 
         <div class="rounded-lg border border-gray-200 bg-white p-6 space-y-4">
             <div class="flex items-center gap-3">
