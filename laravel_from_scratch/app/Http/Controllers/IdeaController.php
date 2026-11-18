@@ -7,6 +7,8 @@ use App\Models\Idea;
 use App\IdeaStatus;
 use App\Http\Requests\StoreIdeaRequest;
 use App\Http\Requests\UpdateIdeaRequest;
+use App\Actions\CreateIdea;
+use App\Actions\UpdateIdea;
 use Illuminate\Support\Facades\Gate;
 
 class IdeaController extends Controller
@@ -30,29 +32,8 @@ class IdeaController extends Controller
         ]);
     }
 
-    public function store(StoreIdeaRequest $request){
-        $attributes = $request->safe()->all();
-
-        $links = [];
-        foreach($attributes['links'] ?? [] as $link){
-            if(trim((string) $link) !== ''){
-                $links[] = trim($link);
-            }
-        }
-
-        $idea = $request->user()->ideas()->create([
-            'title' => $attributes['title'],
-            'description' => $attributes['description'] ?? null,
-            'status' => $attributes['status'],
-            'links' => $links,
-        ]);
-
-        foreach($attributes['steps'] ?? [] as $step){
-            $text = trim((string) $step);
-            if($text !== ''){
-                $idea->steps()->create(['description' => $text]);
-            }
-        }
+    public function store(StoreIdeaRequest $request, CreateIdea $action){
+        $action->handle($request->user(), $request->safe()->all());
 
         return redirect('/ideas')->with('success', 'Saved!');
     }
@@ -67,23 +48,10 @@ class IdeaController extends Controller
         ]);
     }
 
-    public function update(UpdateIdeaRequest $request, Idea $idea){
+    public function update(UpdateIdeaRequest $request, Idea $idea, UpdateIdea $action){
         Gate::authorize('workWith', $idea);
 
-        $attributes = $request->safe()->all();
-        $links = [];
-        foreach($attributes['links'] ?? [] as $link){
-            if(trim((string) $link) !== ''){
-                $links[] = trim($link);
-            }
-        }
-
-        $idea->update([
-            'title' => $attributes['title'],
-            'description' => $attributes['description'] ?? null,
-            'status' => $attributes['status'],
-            'links' => $links,
-        ]);
+        $action->handle($idea, $request->safe()->all());
 
         return redirect("/ideas/{$idea->id}")->with('success', 'Changes saved.');
     }
