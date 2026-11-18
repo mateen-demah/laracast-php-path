@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\User;
+use App\Models\Idea;
+use App\IdeaStatus;
 
 test('guests get redirected to login', function (){
     $this->get('/ideas')->assertRedirect('/login');
@@ -28,4 +30,41 @@ test('logged in user can create an idea', function () {
     $idea = $user->ideas()->first();
     expect($idea->steps)->toHaveCount(2);
     expect($idea->links)->toBe(['https://flutter.dev']);
+});
+
+test('user can update and delete their own idea', function (){
+    $user = User::factory()->create();
+    $idea = Idea::factory()->create([
+        'user_id' => $user->id,
+        'title' => 'First draft',
+        'status' => IdeaStatus::Pending,
+    ]);
+
+    $this->actingAs($user)->patch("/ideas/{$idea->id}", [
+        'title' => 'Renamed idea',
+        'description' => 'Some extra notes',
+        'status' => 'completed',
+        'links' => ['https://dart.dev'],
+    ])->assertRedirect("/ideas/{$idea->id}");
+
+    $idea->refresh();
+    expect($idea->title)->toBe('Renamed idea');
+    expect($idea->status)->toBe(IdeaStatus::Completed);
+
+    $this->actingAs($user)->delete("/ideas/{$idea->id}")->assertRedirect('/ideas');
+    $this->assertDatabaseMissing('ideas', ['id' => $idea->id]);
+});
+
+test('cant view or edit someone elses idea', function (){
+    # make sure another user gets 403
+    $owner = User::factory()->create();
+    $other = User::factory()->create();
+    $idea = Idea::factory()->create(['user_id' => $owner->id]);
+
+    $this->actingAs($other)->get("/ideas/{$idea->id}")->assertStatus(403);
+    $this->actingAs($other)->patch("/ideas/{$idea->id}", [
+        'title' => 'Changed',
+        'status' => 'pending',
+    ])->assertStatus(403);
+    $this->actingAs($other)->delete("/ideas/{$idea->id}")->assertStatus(403);
 });

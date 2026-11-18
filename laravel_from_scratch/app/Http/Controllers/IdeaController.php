@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Idea;
 use App\IdeaStatus;
-use Illuminate\Validation\Rule;
+use App\Http\Requests\StoreIdeaRequest;
+use App\Http\Requests\UpdateIdeaRequest;
+use Illuminate\Support\Facades\Gate;
 
 class IdeaController extends Controller
 {
@@ -19,22 +21,17 @@ class IdeaController extends Controller
             $query->where('status', $status);
         }
 
+        # TODO: add pagination later if this gets long
+        $ideas = $query->latest()->get();
+
         return view('idea.index', [
-            'ideas' => $query->latest()->get(),
+            'ideas' => $ideas,
             'statusCounts' => Idea::statusCounts($user),
         ]);
     }
 
-    public function store(Request $request){
-        $attributes = $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'status' => ['required', Rule::in(IdeaStatus::values())],
-            'links' => 'nullable|array',
-            'links.*' => 'nullable|url|max:255',
-            'steps' => 'nullable|array',
-            'steps.*' => 'nullable|string|max:255',
-        ]);
+    public function store(StoreIdeaRequest $request){
+        $attributes = $request->safe()->all();
 
         $links = [];
         foreach($attributes['links'] ?? [] as $link){
@@ -43,7 +40,7 @@ class IdeaController extends Controller
             }
         }
 
-        $idea = auth()->user()->ideas()->create([
+        $idea = $request->user()->ideas()->create([
             'title' => $attributes['title'],
             'description' => $attributes['description'] ?? null,
             'status' => $attributes['status'],
@@ -61,7 +58,7 @@ class IdeaController extends Controller
     }
 
     public function show(Idea $idea){
-        abort_if($idea->user_id !== auth()->id(), 403);
+        Gate::authorize('workWith', $idea);
 
         $idea->load('steps');
 
@@ -70,17 +67,10 @@ class IdeaController extends Controller
         ]);
     }
 
-    public function update(Request $request, Idea $idea){
-        abort_if($idea->user_id !== auth()->id(), 403);
+    public function update(UpdateIdeaRequest $request, Idea $idea){
+        Gate::authorize('workWith', $idea);
 
-        $attributes = $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'status' => ['required', Rule::in(IdeaStatus::values())],
-            'links' => 'nullable|array',
-            'links.*' => 'nullable|url|max:255',
-        ]);
-
+        $attributes = $request->safe()->all();
         $links = [];
         foreach($attributes['links'] ?? [] as $link){
             if(trim((string) $link) !== ''){
@@ -99,7 +89,7 @@ class IdeaController extends Controller
     }
 
     public function destroy(Idea $idea) {
-        abort_if($idea->user_id !== auth()->id(), 403);
+        Gate::authorize('workWith', $idea);
 
         $idea->delete();
 
