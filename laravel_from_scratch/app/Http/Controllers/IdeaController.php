@@ -17,11 +17,19 @@ class IdeaController extends Controller
     public function index(Request $request) {
         $user = auth()->user();
         $status = $request->query('status');
+        $search = trim((string) $request->query('q', ''));
 
         $query = $user->ideas()->with('steps');
 
         if (in_array($status, IdeaStatus::values(), true)) {
             $query->where('status', $status);
+        }
+
+        if($search !== ''){
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
+            });
         }
 
         # TODO: add pagination later if this gets long
@@ -30,6 +38,7 @@ class IdeaController extends Controller
         return view('idea.index', [
             'ideas' => $ideas,
             'statusCounts' => Idea::statusCounts($user),
+            'search' => $search,
         ]);
     }
 

@@ -52,6 +52,34 @@ test('uploading a featured image saves it', function (){
     Storage::disk('public')->assertExists($idea->image_path);
 });
 
+test('filtering by status and searching works', function () {
+    $user = User::factory()->create();
+
+    Idea::factory()->create([
+        'user_id' => $user->id,
+        'title' => 'Gym workout log',
+        'status' => IdeaStatus::Pending,
+    ]);
+
+    Idea::factory()->create([
+        'user_id' => $user->id,
+        'title' => 'Invoice script',
+        'status' => IdeaStatus::Completed,
+    ]);
+
+    $this->actingAs($user)
+        ->get('/ideas?status=completed')
+        ->assertStatus(200)
+        ->assertSee('Invoice script')
+        ->assertDontSee('Gym workout log');
+
+    $this->actingAs($user)
+        ->get('/ideas?q=Gym')
+        ->assertStatus(200)
+        ->assertSee('Gym workout log')
+        ->assertDontSee('Invoice script');
+});
+
 test('user can update and delete their own idea', function (){
     $user = User::factory()->create();
     $idea = Idea::factory()->create([

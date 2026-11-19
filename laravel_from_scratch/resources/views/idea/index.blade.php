@@ -110,16 +110,25 @@
             </form>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-            <a href="{{ route('idea.index') }}" class="rounded px-3 py-1.5 text-sm {{ request()->filled('status') ? 'border border-gray-300 bg-white text-gray-700' : 'bg-gray-800 text-white' }}">
-                All ({{ $statusCounts->get('all') }})
-            </a>
-
-            @foreach (\App\IdeaStatus::cases() as $status)
-                <a href="{{ route('idea.index', ['status' => $status->value]) }}" class="rounded px-3 py-1.5 text-sm {{ request('status') === $status->value ? 'bg-gray-800 text-white' : 'border border-gray-300 bg-white text-gray-700' }}">
-                    {{ $status->label() }} ({{ $statusCounts->get($status->value) }})
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ $search ? route('idea.index', ['q' => $search]) : route('idea.index') }}" class="rounded px-3 py-1.5 text-sm {{ request()->filled('status') ? 'border border-gray-300 bg-white text-gray-700' : 'bg-gray-800 text-white' }}">
+                    All ({{ $statusCounts->get('all') }})
                 </a>
-            @endforeach
+
+                @foreach (\App\IdeaStatus::cases() as $status)
+                    <a href="{{ route('idea.index', $search ? ['status' => $status->value, 'q' => $search] : ['status' => $status->value]) }}" class="rounded px-3 py-1.5 text-sm {{ request('status') === $status->value ? 'bg-gray-800 text-white' : 'border border-gray-300 bg-white text-gray-700' }}">
+                        {{ $status->label() }} ({{ $statusCounts->get($status->value) }})
+                    </a>
+                @endforeach
+            </div>
+
+            <form method="GET" action="{{ route('idea.index') }}">
+                @if (request()->filled('status'))
+                    <input type="hidden" name="status" value="{{ request('status') }}">
+                @endif
+                <input type="search" name="q" value="{{ $search }}" placeholder="Search ideas..." class="rounded border border-gray-300 bg-white px-3 py-1.5 text-sm w-52">
+            </form>
         </div>
 
         <div class="mt-6 grid md:grid-cols-2 gap-4">
