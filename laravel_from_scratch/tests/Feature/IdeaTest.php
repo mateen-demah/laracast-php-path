@@ -3,6 +3,8 @@
 use App\Models\User;
 use App\Models\Idea;
 use App\IdeaStatus;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
 
 test('guests get redirected to login', function (){
     $this->get('/ideas')->assertRedirect('/login');
@@ -30,6 +32,24 @@ test('logged in user can create an idea', function () {
     $idea = $user->ideas()->first();
     expect($idea->steps)->toHaveCount(2);
     expect($idea->links)->toBe(['https://flutter.dev']);
+});
+
+test('uploading a featured image saves it', function (){
+    // Fake public disk so tests don't leave images in storage/app/public
+    Storage::fake('public');
+
+    $user = User::factory()->create();
+    $img = UploadedFile::fake()->image('thumb.jpg');
+
+    $this->actingAs($user)->post('/ideas', [
+        'title' => 'App mockup',
+        'status' => 'pending',
+        'image' => $img,
+    ])->assertRedirect('/ideas');
+
+    $idea = $user->ideas()->first();
+    expect($idea->image_path)->not->toBeNull();
+    Storage::disk('public')->assertExists($idea->image_path);
 });
 
 test('user can update and delete their own idea', function (){
