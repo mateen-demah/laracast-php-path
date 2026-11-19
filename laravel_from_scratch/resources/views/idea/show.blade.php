@@ -27,6 +27,7 @@
                 }"
                 method="POST"
                 action="{{ route('idea.update', $idea) }}"
+                enctype="multipart/form-data"
                 class="space-y-4"
             >
                 @csrf
