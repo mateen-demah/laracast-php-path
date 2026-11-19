@@ -28,6 +28,7 @@ class StoreIdeaRequest extends FormRequest
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'status' => ['required', Rule::in(IdeaStatus::values())],
+            'image' => 'nullable|image|max:5120',
             'links' => 'nullable|array',
             'links.*' => 'nullable|url|max:255',
             'steps' => 'nullable|array',

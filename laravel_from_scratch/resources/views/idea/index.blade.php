@@ -58,6 +58,14 @@
                     @enderror
                 </div>
 
+                <div>
+                    <label for="image" class="block text-sm font-medium text-gray-700 mb-1">Featured Image</label>
+                    <input type="file" name="image" id="image" accept="image/*" class="text-sm text-gray-600">
+                    @error('image')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
                 <div class="space-y-2">
                     <label class="block text-sm font-medium text-gray-700">Steps</label>
 
@@ -117,6 +125,10 @@
             @forelse ($ideas as $idea)
                 <a href="{{ route('idea.show', $idea) }}" class="rounded border bg-white p-5 hover:border-gray-400 flex flex-col justify-between">
                     <div>
+                        @if ($idea->image_path)
+                            <img src="{{ asset('storage/' . $idea->image_path) }}" alt="" class="w-full h-40 object-cover rounded mb-3">
+                        @endif
+
                         <h3 class="text-gray-900 text-lg font-semibold">{{ $idea->title }}</h3>
 
                         <div class="mt-2">

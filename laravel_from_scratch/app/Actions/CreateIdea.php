@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 
 class CreateIdea
 {
@@ -14,12 +15,18 @@ class CreateIdea
             }
         }
 
-        $idea = $user->ideas()->create([
+        $data = [
             'title' => $attributes['title'],
             'description' => $attributes['description'] ?? null,
             'status' => $attributes['status'],
             'links' => $links,
-        ]);
+        ];
+
+        if(!empty($attributes['image']) && $attributes['image'] instanceof UploadedFile){
+            $data['image_path'] = $attributes['image']->store('ideas', 'public');
+        }
+
+        $idea = $user->ideas()->create($data);
 
         foreach($attributes['steps'] ?? [] as $step){
             $text = trim((string) $step);

@@ -10,6 +10,7 @@ use App\Http\Requests\UpdateIdeaRequest;
 use App\Actions\CreateIdea;
 use App\Actions\UpdateIdea;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 class IdeaController extends Controller
 {
@@ -58,6 +59,10 @@ class IdeaController extends Controller
 
     public function destroy(Idea $idea) {
         Gate::authorize('workWith', $idea);
+
+        if ($idea->image_path) {
+            Storage::disk('public')->delete($idea->image_path);
+        }
 
         $idea->delete();
 

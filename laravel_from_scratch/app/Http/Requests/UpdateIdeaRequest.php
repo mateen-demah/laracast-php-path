@@ -28,6 +28,8 @@ class UpdateIdeaRequest extends FormRequest
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'status' => ['required', Rule::in(IdeaStatus::values())],
+            'image' => 'nullable|image|max:5120',
+            'remove_image' => 'nullable|boolean',
             'links' => 'nullable|array',
             'links.*' => 'nullable|url|max:255'
         ];

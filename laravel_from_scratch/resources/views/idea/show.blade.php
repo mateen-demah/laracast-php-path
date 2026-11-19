@@ -59,6 +59,20 @@
                     @enderror
                 </div>
 
+                <div class="space-y-1.5">
+                    <label for="edit-image" class="block text-sm font-medium text-gray-700">Featured Image</label>
+                    <input type="file" name="image" id="edit-image" accept="image/*" class="text-sm text-gray-600">
+                    @if ($idea->image_path)
+                        <label class="flex items-center gap-2 text-xs text-gray-600">
+                            <input type="checkbox" name="remove_image" value="1">
+                            Remove current image
+                        </label>
+                    @endif
+                    @error('image')
+                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
                 <div class="space-y-2">
                     <label class="block text-sm font-medium text-gray-700">Links</label>
 
@@ -86,6 +100,10 @@
         </div>
 
         <div class="rounded-lg border border-gray-200 bg-white p-6 space-y-4">
+            @if ($idea->image_path)
+                <img src="{{ asset('storage/' . $idea->image_path) }}" alt="" class="w-full max-h-80 object-cover rounded border border-gray-200">
+            @endif
+
             <div class="flex items-center gap-3">
                 <x-idea.status-label :status="$idea->status->value">{{ $idea->status->label() }}</x-idea.status-label>
                 <span class="text-xs text-gray-500">{{ $idea->created_at->diffForHumans() }}</span>
