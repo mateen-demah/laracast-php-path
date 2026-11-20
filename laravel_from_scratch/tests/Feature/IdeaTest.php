@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Models\Idea;
+use App\Models\Step;
 use App\IdeaStatus;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\UploadedFile;
@@ -115,4 +116,22 @@ test('cant view or edit someone elses idea', function (){
         'status' => 'pending',
     ])->assertStatus(403);
     $this->actingAs($other)->delete("/ideas/{$idea->id}")->assertStatus(403);
+});
+
+test('adding, toggling and deleting steps works', function () {
+    $user = User::factory()->create();
+    $idea = Idea::factory()->create(['user_id' => $user->id]);
+
+    $this->actingAs($user)
+        ->post("/ideas/{$idea->id}/steps", ['description' => 'First task'])
+        ->assertRedirect();
+
+    $step = $idea->steps()->first();
+    expect($step->completed)->toBeFalse();
+
+    $this->actingAs($user)->patch("/steps/{$step->id}")->assertRedirect();
+    expect($step->fresh()->completed)->toBeTrue();
+
+    $this->actingAs($user)->delete("/steps/{$step->id}")->assertRedirect();
+    expect(Step::find($step->id))->toBeNull();
 });

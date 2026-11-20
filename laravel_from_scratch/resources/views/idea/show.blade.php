@@ -117,6 +117,44 @@
             @endif
         </div>
 
+        <div class="rounded-lg border border-gray-200 bg-white p-6 space-y-4">
+            <h2 class="text-base font-semibold text-gray-900">Steps</h2>
+
+            <div class="space-y-2">
+                @forelse ($idea->steps as $step)
+                    <div class="flex items-center justify-between gap-3 rounded border border-gray-200 px-3 py-2">
+                        <form method="POST" action="{{ route('step.update', $step) }}" class="flex items-center gap-3 flex-1">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="h-5 w-5 rounded border flex items-center justify-center text-xs cursor-pointer {{ $step->completed ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-gray-300 bg-white' }}">
+                                {{ $step->completed ? 'x' : '' }}
+                            </button>
+                            <span class="text-sm {{ $step->completed ? 'line-through text-gray-400' : 'text-gray-800' }}">
+                                {{ $step->description }}
+                            </span>
+                        </form>
+
+                        <form method="POST" action="{{ route('step.destroy', $step) }}">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="text-xs text-gray-500 hover:text-red-600 cursor-pointer">Remove</button>
+                        </form>
+                    </div>
+                @empty
+                    <p class="text-sm text-gray-500">No steps yet.</p>
+                @endforelse
+            </div>
+
+            <form method="POST" action="{{ route('step.store', $idea) }}" class="flex gap-2 pt-2">
+                @csrf
+                <input type="text" name="description" placeholder="Add a next step..." class="flex-1 rounded border border-gray-300 px-3 py-1.5 text-sm" required>
+                <button type="submit" class="rounded bg-indigo-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-indigo-500">Add Step</button>
+            </form>
+            @error('description')
+                <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+            @enderror
+        </div>
+
         @if (!empty($idea->links))
             <div class="rounded-lg border border-gray-200 bg-white p-6 space-y-2">
                 <h2 class="text-base font-semibold text-gray-900">Links</h2>
