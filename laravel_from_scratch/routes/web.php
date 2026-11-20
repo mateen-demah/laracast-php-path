@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RegisteredUserController;
 use App\Http\Controllers\SessionsController;
 use App\Http\Controllers\IdeaController;
+use App\Http\Controllers\StepController;
 
 Route::redirect('/', '/ideas');
 
@@ -13,6 +14,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/ideas/{idea}', [IdeaController::class, 'show'])->name('idea.show');
     Route::patch('/ideas/{idea}', [IdeaController::class, 'update'])->name('idea.update');
     Route::delete('/ideas/{idea}', [IdeaController::class, 'destroy'])->name('idea.destroy');
+
+    Route::post('/ideas/{idea}/steps', [StepController::class, 'store'])->name('step.store');
+    Route::patch('/steps/{step}', [StepController::class, 'update'])->name('step.update');
+    Route::delete('/steps/{step}', [StepController::class, 'destroy'])->name('step.destroy');
 
     Route::post('/logout', [SessionsController::class, 'destroy'])->name('logout');
 });
