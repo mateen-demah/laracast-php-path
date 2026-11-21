@@ -1,5 +1,5 @@
 <x-layout.layout :title="$idea->title">
-    <div x-data="{ editing: {{ $errors->any() ? 'true' : 'false' }} }" class="space-y-6">
+    <div x-data="{ editing: {{ $errors->editIdea->any() ? 'true' : 'false' }} }" class="space-y-6">
         <div class="flex items-center justify-between">
             <a href="{{ route('idea.index') }}" class="text-sm text-indigo-600 hover:underline">&larr; Back to Ideas</a>
 
@@ -36,7 +36,7 @@
                 <div>
                     <label for="edit-title" class="block text-sm font-medium text-gray-700 mb-1">Title</label>
                     <input type="text" id="edit-title" name="title" value="{{ old('title', $idea->title) }}" required class="block w-full rounded border border-gray-300 px-3 py-2 text-sm">
-                    @error('title')
+                    @error('title', 'editIdea')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
@@ -55,7 +55,7 @@
                 <div>
                     <label for="edit-description" class="block text-sm font-medium text-gray-700 mb-1">Description</label>
                     <textarea id="edit-description" name="description" rows="4" class="block w-full rounded border border-gray-300 px-3 py-2 text-sm">{{ old('description', $idea->description) }}</textarea>
-                    @error('description')
+                    @error('description', 'editIdea')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
@@ -69,7 +69,7 @@
                             Remove current image
                         </label>
                     @endif
-                    @error('image')
+                    @error('image', 'editIdea')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
@@ -88,7 +88,7 @@
                         <input type="url" x-model="newLink" placeholder="https://example.com" class="flex-1 rounded border border-gray-300 px-3 py-1.5 text-sm">
                         <button type="button" @click="if(newLink.trim()){ links.push(newLink.trim()); newLink = ''; }" class="rounded border border-gray-300 px-3 text-sm text-gray-700">Add</button>
                     </div>
-                    @error('links.*')
+                    @error('links.*', 'editIdea')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>

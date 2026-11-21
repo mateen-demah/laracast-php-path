@@ -9,6 +9,9 @@ use App\IdeaStatus;
 
 class UpdateIdeaRequest extends FormRequest
 {
+    // Seperate error bag so step validation errors don't open the edit form
+    protected $errorBag = 'editIdea';
+
     /**
      * Determine if the user is authorized to make this request.
      */
