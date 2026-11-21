@@ -5,6 +5,7 @@ use App\Http\Controllers\RegisteredUserController;
 use App\Http\Controllers\SessionsController;
 use App\Http\Controllers\IdeaController;
 use App\Http\Controllers\StepController;
+use App\Http\Controllers\ProfileController;
 
 Route::redirect('/', '/ideas');
 
@@ -18,6 +19,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/ideas/{idea}/steps', [StepController::class, 'store'])->name('step.store');
     Route::patch('/steps/{step}', [StepController::class, 'update'])->name('step.update');
     Route::delete('/steps/{step}', [StepController::class, 'destroy'])->name('step.destroy');
+
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
 
     Route::post('/logout', [SessionsController::class, 'destroy'])->name('logout');
 });

@@ -7,7 +7,9 @@
                 <a href="{{ route('idea.index') }}" class="{{ request()->routeIs('idea.*') ? 'text-white font-semibold underline underline-offset-4' : 'text-gray-300 hover:text-white' }}">
                     Ideas
                 </a>
-                <span class="text-gray-300">{{ auth()->user()->name }}</span>
+                <a href="{{ route('profile.edit') }}" class="{{ request()->routeIs('profile.*') ? 'text-white font-semibold underline underline-offset-4' : 'text-gray-300 hover:text-white' }}">
+                    {{ auth()->user()->name }}
+                </a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="rounded bg-gray-700 px-3 py-1.5 text-xs text-gray-200 hover:bg-gray-600">
