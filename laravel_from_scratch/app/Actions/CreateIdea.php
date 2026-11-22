@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use App\Notifications\IdeaCreated;
 
 class CreateIdea
 {
@@ -36,6 +37,8 @@ class CreateIdea
                 ]);
             }
         }
+
+        $user->notify(new IdeaCreated($idea));
 
         return $idea;
     }

@@ -6,12 +6,17 @@ use App\Models\Step;
 use App\IdeaStatus;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Notification;
+use App\Notifications\IdeaCreated;
 
 test('guests get redirected to login', function (){
     $this->get('/ideas')->assertRedirect('/login');
 });
 
 test('logged in user can create an idea', function () {
+    # fake notifications so tests dont try to send mail
+    Notification::fake();
+
     $user = User::factory()->create();
 
     $res = $this->actingAs($user)->post('/ideas', [
@@ -33,11 +38,13 @@ test('logged in user can create an idea', function () {
     $idea = $user->ideas()->first();
     expect($idea->steps)->toHaveCount(2);
     expect($idea->links)->toBe(['https://flutter.dev']);
+    Notification::assertSentTo($user, IdeaCreated::class);
 });
 
 test('uploading a featured image saves it', function (){
     // Fake public disk so tests don't leave images in storage/app/public
     Storage::fake('public');
+    Notification::fake();
 
     $user = User::factory()->create();
     $img = UploadedFile::fake()->image('thumb.jpg');
