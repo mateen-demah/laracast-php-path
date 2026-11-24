@@ -19,7 +19,7 @@ class DatabaseSeeder extends Seeder
         $portfolio = Idea::factory()->create([
             'user_id' => $user->id,
             'title' => 'Update Flutter portfolio site',
-            'description' => 'Move old projects off the homepage and add a screenshots section for newer apps.',
+            'description' => 'Move old projects off the homepage and add a **screenshots** section for newer apps.',
             'status' => IdeaStatus::InProgress,
             'links' => ['https://flutter.dev'],
         ]);

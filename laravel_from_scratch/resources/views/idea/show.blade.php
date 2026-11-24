@@ -113,7 +113,9 @@
             <h1 class="text-2xl font-bold text-gray-900">{{ $idea->title }}</h1>
 
             @if ($idea->description)
-                <p class="text-gray-700 whitespace-pre-line">{{ $idea->description }}</p>
+                <div class="prose max-w-none text-gray-700">
+                    {!! $idea->formatted_description !!}
+                </div>
             @endif
         </div>
 

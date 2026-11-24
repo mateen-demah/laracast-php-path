@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\IdeaStatus;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 class Idea extends Model
 {
@@ -30,6 +31,15 @@ class Idea extends Model
 
     public function steps(){
         return $this->hasMany(Step::class);
+    }
+
+    // Accessor so Blade can read $idea->formatted_description
+    protected function formattedDescription(): Attribute{
+        return Attribute::get(function ($value, $attributes){
+            $desc = $attributes['description'] ?? '';
+
+            return str($desc)->markdown();
+        });
     }
 
     public static function statusCounts(User $user){
