@@ -38,7 +38,10 @@ class Idea extends Model
         return Attribute::get(function ($value, $attributes){
             $desc = $attributes['description'] ?? '';
 
-            return str($desc)->markdown();
+            return str($desc)->markdown([
+                'html_input' => 'strip',
+                'allow_unsafe_links' => false,
+            ]);
         });
     }
 
