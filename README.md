@@ -34,3 +34,5 @@ npm install && npm run build
 php artisan serve
 php artisan test
 ```
+
+I deployed the Laravel app on Render free tier using the `Dockerfile` in `laravel_from_scratch/` with SQLite (`DB_CONNECTION=sqlite`, `SESSION_DRIVER=database`, and `APP_KEY` set in the Render dashboard; demo login is `demo@example.com` / `password123`).
