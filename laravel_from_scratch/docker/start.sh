@@ -2,6 +2,7 @@
 
 touch database/database.sqlite
 
+php artisan storage:link
 php artisan migrate --force
 php artisan db:seed --force
 
