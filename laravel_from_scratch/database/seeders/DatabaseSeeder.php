@@ -3,21 +3,26 @@
 namespace Database\Seeders;
 
 use App\IdeaStatus;
-use App\Models\Idea;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void{
-        $user = User::factory()->create([
-            'name' => 'Demo User',
-            'email' => 'demo@example.com',
-            'password' => 'password123',
-        ]);
+        $user = User::firstOrCreate(
+            ['email' => 'demo@example.com'],
+            [
+                'name' => 'Demo User',
+                'password' => 'password123',
+            ]
+        );
 
-        $portfolio = Idea::factory()->create([
-            'user_id' => $user->id,
+        # skip seeding demo ideas again if db already has them on redeploy
+        if($user->ideas()->exists()){
+            return;
+        }
+
+        $portfolio = $user->ideas()->create([
             'title' => 'Update Flutter portfolio site',
             'description' => 'Move old projects off the homepage and add a **screenshots** section for newer apps.',
             'status' => IdeaStatus::InProgress,
@@ -30,8 +35,7 @@ class DatabaseSeeder extends Seeder
             ['description' => 'Fix mobile nav spacing', 'completed' => false],
         ]);
 
-        $workout = Idea::factory()->create([
-            'user_id' => $user->id,
+        $workout = $user->ideas()->create([
             'title' => 'Simple gym workout log',
             'description' => 'Just log sets and reps on my phone without signing up for another fitness app.',
             'status' => IdeaStatus::Pending,
@@ -43,8 +47,7 @@ class DatabaseSeeder extends Seeder
             'completed' => false,
         ]);
 
-        Idea::factory()->create([
-            'user_id' => $user->id,
+        $user->ideas()->create([
             'title' => 'Invoice PDF script for freelance jobs',
             'description' => 'Quick script to fill client name, line items and totals into a printable html template.',
             'status' => IdeaStatus::Completed,
